@@ -1,756 +1,312 @@
-// Import Portfolio Data
 import portfolioData from './data.js';
+import { startPointCloud } from './pointcloud.js';
 
-// ===== GSAP Initialization =====
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+const { profile, projects, skills, background } = portfolioData;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-// ===== GSAP Animations =====
-function initGSAPAnimations() {
-    // Animate hero section on load
-    gsap.from('.hero-title', {
-        duration: 1,
-        y: 50,
-        opacity: 0,
-        ease: 'power3.out',
-        delay: 0.2
-    });
-
-    gsap.from('.hero-description', {
-        duration: 1,
-        y: 30,
-        opacity: 0,
-        ease: 'power3.out',
-        delay: 0.4
-    });
-
-    gsap.from('.hero-subtitle', {
-        duration: 1,
-        y: 30,
-        opacity: 0,
-        ease: 'power3.out',
-        delay: 0.6
-    });
-
-    gsap.from('.hero-buttons .btn', {
-        duration: 0.6,
-        y: 20,
-        opacity: 0,
-        stagger: 0.15,
-        ease: 'power3.out',
-        delay: 0.8,
-        onComplete: function() {
-            const buttons = document.querySelectorAll('.hero-buttons .btn');
-            buttons.forEach(btn => {
-                btn.style.opacity = '1';
-                btn.style.visibility = 'visible';
-            });
-        }
-    });
-
-    gsap.from('.social-links .social-link', {
-        duration: 0.5,
-        y: 20,
-        opacity: 0,
-        stagger: 0.1,
-        ease: 'power3.out',
-        delay: 1,
-        onComplete: function() {
-            const socialLinks = document.querySelectorAll('.social-links .social-link');
-            socialLinks.forEach(link => {
-                link.style.opacity = '1';
-                link.style.visibility = 'visible';
-            });
-        }
-    });
-
-    gsap.from('.floating-card', {
-        duration: 1,
-        scale: 0,
-        opacity: 0,
-        stagger: 0.2,
-        ease: 'back.out(1.7)',
-        delay: 1.2
-    });
-
-    // Animate floating cards continuously
-    gsap.to('.floating-card', {
-        y: -20,
-        duration: 2,
-        ease: 'power1.inOut',
-        stagger: {
-            each: 0.3,
-            repeat: -1,
-            yoyo: true
-        }
-    });
-
-    // Section animations on scroll
-    gsap.from('.section-title', {
-        scrollTrigger: {
-            trigger: '.section-title',
-            start: 'top 80%',
-            toggleActions: 'play none none reverse'
-        },
-        duration: 1,
-        y: 50,
-        opacity: 0,
-        ease: 'power3.out'
-    });
-
-    // Animate about section
-    gsap.from('.about-image', {
-        scrollTrigger: {
-            trigger: '.about',
-            start: 'top 70%',
-            toggleActions: 'play none none reverse'
-        },
-        duration: 1,
-        x: -100,
-        opacity: 0,
-        ease: 'power3.out'
-    });
-
-    gsap.from('.about-text', {
-        scrollTrigger: {
-            trigger: '.about',
-            start: 'top 70%',
-            toggleActions: 'play none none reverse'
-        },
-        duration: 1,
-        x: 100,
-        opacity: 0,
-        ease: 'power3.out',
-        delay: 0.3
-    });
-
-    // Animate stats
-    gsap.from('.stat', {
-        scrollTrigger: {
-            trigger: '.about-stats',
-            start: 'top 80%',
-            toggleActions: 'play none none reverse'
-        },
-        duration: 0.8,
-        y: 50,
-        opacity: 0,
-        stagger: 0.2,
-        ease: 'power3.out'
-    });
-
-    // Animate project cards
-    gsap.from('.project-card', {
-        scrollTrigger: {
-            trigger: '.projects-grid',
-            start: 'top 80%',
-            toggleActions: 'play none none none',
-            once: true
-        },
-        duration: 0.6,
-        y: 50,
-        opacity: 0,
-        stagger: 0.15,
-        ease: 'power3.out',
-        onComplete: function() {
-            const projectCards = document.querySelectorAll('.project-card');
-            projectCards.forEach(card => {
-                card.style.opacity = '1';
-                card.style.visibility = 'visible';
-            });
-        }
-    });
-
-    // Animate contact section
-    gsap.from('.contact-info', {
-        scrollTrigger: {
-            trigger: '.contact',
-            start: 'top 70%',
-            toggleActions: 'play none none reverse'
-        },
-        duration: 1,
-        x: -80,
-        opacity: 0,
-        ease: 'power3.out'
-    });
-
-    gsap.from('.contact-form', {
-        scrollTrigger: {
-            trigger: '.contact',
-            start: 'top 70%',
-            toggleActions: 'play none none reverse'
-        },
-        duration: 1,
-        x: 80,
-        opacity: 0,
-        ease: 'power3.out',
-        delay: 0.3
-    });
-
-    // Parallax effect for hero particles
-    gsap.to('.hero-particles', {
-        scrollTrigger: {
-            trigger: '.hero',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 1
-        },
-        y: 200,
-        ease: 'none'
-    });
-
-    // Navbar animation on scroll
-    ScrollTrigger.create({
-        start: 'top -50',
-        end: 99999,
-        toggleClass: {
-            targets: '.navbar',
-            className: 'scrolled'
-        }
-    });
-}
-
-// ===== Navigation =====
-const navbar = document.getElementById('navbar');
-const navLinks = document.querySelectorAll('.nav-link');
-const hamburger = document.querySelector('.hamburger');
-const navMenu = document.querySelector('.nav-menu');
-
-// Hamburger Menu Toggle
-hamburger?.addEventListener('click', () => {
-    navMenu.classList.toggle('active');
-    hamburger.classList.toggle('active');
-});
-
-// Close mobile menu when clicking a link
-navLinks.forEach(link => {
-    link.addEventListener('click', () => {
-        navMenu.classList.remove('active');
-        hamburger.classList.remove('active');
-    });
-});
-
-// Navbar scroll effect
-window.addEventListener('scroll', () => {
-    if (window.scrollY > 50) {
-        navbar.classList.add('scrolled');
-    } else {
-        navbar.classList.remove('scrolled');
-    }
-});
-
-// Active nav link on scroll
-const sections = document.querySelectorAll('section');
-
-window.addEventListener('scroll', () => {
-    let current = '';
-    sections.forEach(section => {
-        const sectionTop = section.offsetTop;
-        const sectionHeight = section.clientHeight;
-        if (scrollY >= sectionTop - 200) {
-            current = section.getAttribute('id');
-        }
-    });
-
-    navLinks.forEach(link => {
-        link.classList.remove('active');
-        if (link.getAttribute('href').slice(1) === current) {
-            link.classList.add('active');
-        }
-    });
-});
-
-// ===== Typing Effect =====
-const typingText = document.querySelector('.typing-text');
-const words = ['Developer', 'Designer', 'Problem Solver', 'Creator'];
-let wordIndex = 0;
-let charIndex = 0;
-let isDeleting = false;
-
-function type() {
-    const currentWord = words[wordIndex];
-    
-    if (isDeleting) {
-        typingText.textContent = currentWord.substring(0, charIndex - 1);
-        charIndex--;
-    } else {
-        typingText.textContent = currentWord.substring(0, charIndex + 1);
-        charIndex++;
-    }
-
-    if (!isDeleting && charIndex === currentWord.length) {
-        isDeleting = true;
-        setTimeout(type, 2000);
-    } else if (isDeleting && charIndex === 0) {
-        isDeleting = false;
-        wordIndex = (wordIndex + 1) % words.length;
-        setTimeout(type, 500);
-    } else {
-        setTimeout(type, isDeleting ? 50 : 150);
-    }
-}
-
-setTimeout(type, 1000);
-
-// ===== Counter Animation =====
-const counters = document.querySelectorAll('.counter');
-let counterAnimated = false;
-
-function animateCounters() {
-    counters.forEach(counter => {
-        const target = +counter.getAttribute('data-target');
-        const increment = target / 100;
-        let count = 0;
-
-        const updateCount = () => {
-            if (count < target) {
-                count += increment;
-                counter.textContent = Math.ceil(count);
-                setTimeout(updateCount, 20);
-            } else {
-                counter.textContent = target;
-            }
-        };
-
-        updateCount();
-    });
-}
-
-// Trigger counter animation when About section is in view
-const aboutSection = document.getElementById('about');
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting && !counterAnimated) {
-            animateCounters();
-            counterAnimated = true;
-        }
-    });
-}, { threshold: 0.5 });
-
-if (aboutSection) {
-    observer.observe(aboutSection);
-}
-
-// ===== Load Profile =====
+// ===== Profile =====
 function loadProfile() {
-    const profile = portfolioData.profile;
-    
-    // Update hero section - Full Name
-    if (profile.fullName) {
-        const heroTitle = document.querySelector('.hero-title');
-        if (heroTitle) {
-            heroTitle.innerHTML = `Hi, I'm <span class="gradient-text">${profile.fullName}</span>`;
-        }
-    }
-    
-    // Update hero title/position
-    if (profile.title) {
-        const heroDesc = document.querySelector('.hero-description');
-        if (heroDesc) heroDesc.textContent = profile.title;
-    }
-    
-    // Update hero bio
-    if (profile.bio) {
-        const heroSubtitle = document.querySelector('.hero-subtitle');
-        if (heroSubtitle) heroSubtitle.textContent = profile.bio;
-    }
-    
-    // Update about section heading
-    if (profile.fullName) {
-        const aboutHeading = document.querySelector('.about-text h3');
-        if (aboutHeading) aboutHeading.textContent = `Hello! I'm ${profile.fullName}`;
-    }
-    
-    // Update about description
-    if (profile.aboutDescription) {
-        const aboutParagraphs = document.querySelectorAll('.about-text p');
-        if (aboutParagraphs.length > 0) {
-            aboutParagraphs[0].textContent = profile.aboutDescription;
-        }
-    }
-    
-    // Update profile image
+    $$('[data-field]').forEach(el => {
+        const value = profile[el.dataset.field];
+        if (value) el.textContent = value;
+    });
+
+    $('#aboutDescription').replaceChildren(
+        ...profile.aboutDescription.map(text => {
+            const p = document.createElement('p');
+            p.textContent = text;
+            return p;
+        })
+    );
+
     if (profile.profileImageUrl) {
-        const profileImg = document.querySelector('.profile-img img');
-        if (profileImg) {
-            // Add cache-busting parameter to force reload
-            const imageUrl = profile.profileImageUrl.includes('?') 
-                ? `${profile.profileImageUrl}&t=${Date.now()}`
-                : `${profile.profileImageUrl}?t=${Date.now()}`;
-            
-            // Preload image before showing to prevent flash
-            const tempImg = new Image();
-            tempImg.onload = function() {
-                profileImg.src = imageUrl;
-                profileImg.style.opacity = '1';
-            };
-            tempImg.src = imageUrl;
-        }
+        const img = $('#profileImage');
+        img.alt = `Portrait of ${profile.fullName}`;
+        img.onload = () => { img.hidden = false; };
+        img.src = profile.profileImageUrl;
     }
-    
-    // Update CV link
-    if (profile.cvUrl) {
-        const cvBtn = document.querySelector('.about-text .btn-primary');
-        if (cvBtn) cvBtn.href = profile.cvUrl;
+
+    if (profile.cvUrl && profile.cvUrl !== '#') {
+        $('#cvLink').href = profile.cvUrl;
+        $('#cvLink').hidden = false;
     }
-    
-    // Update social links in hero section
-    const socialLinks = document.querySelectorAll('.social-links a');
-    if (profile.githubUrl && socialLinks[0]) {
-        socialLinks[0].href = profile.githubUrl;
-    }
-    if (profile.linkedinUrl && socialLinks[1]) {
-        socialLinks[1].href = profile.linkedinUrl;
-    }
-    if (profile.emailAddress && socialLinks[2]) {
-        socialLinks[2].href = `mailto:${profile.emailAddress}`;
-    }
-    
-    // Update contact section email and phone
-    const contactDetails = document.querySelectorAll('.contact-item');
-    if (contactDetails.length >= 3) {
-        // Location
-        if (profile.location && contactDetails[0]) {
-            const locationP = contactDetails[0].querySelector('p');
-            if (locationP) locationP.textContent = profile.location;
-        }
-        // Email
-        if (profile.emailAddress && contactDetails[1]) {
-            const emailP = contactDetails[1].querySelector('p');
-            if (emailP) emailP.textContent = profile.emailAddress;
-        }
-        // Phone
-        if (profile.phoneNumber && contactDetails[2]) {
-            const phoneP = contactDetails[2].querySelector('p');
-            if (phoneP) phoneP.textContent = profile.phoneNumber;
-        }
-    }
-    
-    // Update contact section social links
-    const contactSocialLinks = document.querySelectorAll('.contact-social a');
-    if (profile.githubUrl && contactSocialLinks[0]) {
-        contactSocialLinks[0].href = profile.githubUrl;
-    }
-    if (profile.linkedinUrl && contactSocialLinks[1]) {
-        contactSocialLinks[1].href = profile.linkedinUrl;
-    }
-    if (profile.instagramUrl && contactSocialLinks[2]) {
-        contactSocialLinks[2].href = profile.instagramUrl;
-    }
-    
-    // Update about section social links
-    const aboutSocialLinks = document.querySelectorAll('.about-social-link');
-    if (profile.githubUrl && aboutSocialLinks[0]) {
-        aboutSocialLinks[0].href = profile.githubUrl;
-    }
-    if (profile.linkedinUrl && aboutSocialLinks[1]) {
-        aboutSocialLinks[1].href = profile.linkedinUrl;
-    }
-    if (profile.instagramUrl && aboutSocialLinks[2]) {
-        aboutSocialLinks[2].href = profile.instagramUrl;
-    }
-    
-    // Update stats in about section
-    const stats = document.querySelectorAll('.about-stats .stat .counter');
-    if (profile.projectsCompleted && stats[0]) {
-        stats[0].setAttribute('data-target', profile.projectsCompleted);
-    }
-    if (profile.happyClients && stats[1]) {
-        stats[1].setAttribute('data-target', profile.happyClients);
-    }
-    if (profile.yearsExperience && stats[2]) {
-        stats[2].setAttribute('data-target', profile.yearsExperience);
+
+    const social = [
+        [profile.githubUrl, 'GitHub', 'fa-github'],
+        [profile.linkedinUrl, 'LinkedIn', 'fa-linkedin'],
+        [profile.instagramUrl, 'Instagram', 'fa-instagram']
+    ].filter(([url]) => url);
+    $$('[data-social]').forEach(el => {
+        el.innerHTML = social.map(([url, name, icon]) =>
+            `<a href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${name}"><i class="fab ${icon}" aria-hidden="true"></i></a>`
+        ).join('');
+    });
+
+    $('#contactEmail').textContent = profile.emailAddress;
+    $('#contactEmail').href = `mailto:${profile.emailAddress}`;
+    $('#contactPhone').textContent = profile.phoneNumber;
+    $('#contactPhone').href = `tel:${profile.phoneNumber.replace(/[^+\d]/g, '')}`;
+}
+
+// ===== Skills =====
+const skillIcons = {
+    'AWS': 'fab fa-aws', 'Azure': 'fab fa-microsoft', 'Docker': 'fab fa-docker', 'Terraform': 'fas fa-cubes',
+    'GitHub Actions': 'fab fa-github', 'Linux': 'fab fa-linux', 'Node.js': 'fab fa-node-js',
+    'Spring Boot': 'fas fa-leaf', 'React': 'fab fa-react', 'HTML': 'fab fa-html5', 'CSS': 'fab fa-css3-alt',
+    'Android': 'fab fa-android', 'Java': 'fab fa-java', 'JavaScript': 'fab fa-js', 'Python': 'fab fa-python'
+};
+
+function loadSkills(pointCloud) {
+    const list = $('#skillsList');
+    list.innerHTML = Object.entries(skills).map(([category, items]) => `
+        <li class="skill-row">
+            <h3>${category}</h3>
+            <ul>${items.map(skill =>
+                `<li>${skillIcons[skill] ? `<i class="${skillIcons[skill]}" aria-hidden="true"></i>` : ''}${skill}</li>`).join('')}</ul>
+        </li>`).join('');
+
+    // Each row is one layer of the particle stack
+    const rows = [...list.children];
+    let current = -1;
+    const activate = index => {
+        if (index === current) return;
+        current = index;
+        rows.forEach((row, i) => row.classList.toggle('active', i === index));
+        pointCloud.highlight(index);
+    };
+    rows.forEach((row, i) => row.addEventListener('pointerenter', () => activate(i)));
+    activate(0);
+
+    // Without a mouse, the row nearest the middle of the screen lights up
+    if (!window.matchMedia('(hover: hover)').matches) {
+        window.addEventListener('scroll', () => {
+            const distance = rows.map(row => {
+                const r = row.getBoundingClientRect();
+                return Math.abs(r.top + r.height / 2 - window.innerHeight * 0.6);
+            });
+            activate(distance.indexOf(Math.min(...distance)));
+        }, { passive: true });
     }
 }
 
-// ===== Load Projects =====
+// ===== Projects =====
 function loadProjects() {
-    const projectsGrid = document.getElementById('projectsGrid');
-    const projects = portfolioData.projects;
-    
-    if (projects.length === 0) {
-        projectsGrid.innerHTML = `
-            <div class="loading">
-                <p>No projects available yet. Check back soon!</p>
-            </div>
-        `;
+    const list = $('#projectsGrid');
+    if (!projects.length) {
+        list.innerHTML = '<p>No projects here yet. Add one in js/data.js.</p>';
         return;
     }
-    
-    projectsGrid.innerHTML = projects.map((project, index) => `
-        <div class="project-card" data-project-index="${index}" style="cursor: pointer;">
-            <img src="${project.imageUrl || 'https://via.placeholder.com/400x250'}" 
-                 alt="${project.title}" 
-                 class="project-image">
-            <div class="project-content">
-                <h3 class="project-title">${project.title}</h3>
-                <p class="project-description">${project.description || 'No description available'}</p>
-                <div class="project-tech">
-                    ${project.techStack ? project.techStack.split(',').map(tech => 
-                        `<span class="tech-tag">${tech.trim()}</span>`
-                    ).join('') : ''}
-                </div>
-                <div class="project-links">
-                    ${project.githubUrl ? 
-                        `<a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="project-link github" onclick="event.stopPropagation();">
-                            <i class="fab fa-github"></i> Code
-                        </a>` : ''}
-                    ${project.demoUrl ? 
-                        `<a href="${project.demoUrl}" target="_blank" rel="noopener noreferrer" class="project-link demo" onclick="event.stopPropagation();">
-                            <i class="fas fa-external-link-alt"></i> Live Demo
-                        </a>` : ''}
-                </div>
-            </div>
-        </div>
-    `).join('');
-    
-    // Add click event to project cards for modal
-    document.querySelectorAll('.project-card').forEach(card => {
-        card.addEventListener('click', () => {
-            const index = card.dataset.projectIndex;
-            openProjectModal(projects[index]);
+
+    const links = project => `
+        <div class="project-links">
+            ${project.liveUrl ? `<a href="${project.liveUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open site</a>` : ''}
+            ${project.demoUrl ? `<a href="${project.demoUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Watch demo</a>` : ''}
+            ${project.githubUrl ? `<a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">View code</a>` : ''}
+        </div>`;
+    const details = project => `
+        <h3 class="project-title">${project.title}</h3>
+        <p class="project-date">${project.date}</p>
+        <p class="project-description">${project.description}</p>
+        <p class="project-tech">${project.techStack}</p>
+        ${project.liveUrl || project.demoUrl || project.githubUrl ? links(project) : ''}`;
+    const visual = (project, i) => project.services ? `
+        <div class="services">
+            <p class="service service-entry">${project.services.entry}</p>
+            <ul>${project.services.items.map(name =>
+                `<li class="service">${name}</li>`).join('')}</ul>
+        </div>` : `
+        <button class="project-shot" data-project="${i}" aria-label="Enlarge screenshot of ${project.title}">
+            <img src="${project.imageUrl}" alt="" loading="lazy">
+        </button>`;
+
+    const isLarge = project => project.imageUrl || project.services;
+    list.innerHTML = projects.map((project, i) => isLarge(project) ? `
+        <article class="project">${visual(project, i)}<div>${details(project)}</div></article>` : '').join('');
+
+    const more = projects.filter(project => !isLarge(project));
+    $('#moreProjects').innerHTML = more.map(project => `<article class="project-small">${details(project)}</article>`).join('');
+    $('#moreProjectsTitle').hidden = !more.length;
+
+    const modal = $('#projectModal');
+    $$('.project-shot').forEach(shot => {
+        const project = projects[shot.dataset.project];
+        shot.addEventListener('click', () => {
+            $('#modalImage').src = project.imageUrl;
+            $('#modalImage').alt = `Screenshot of ${project.title}`;
+            $('#modalTitle').textContent = project.title;
+            modal.showModal();
+        });
+
+        // Tilt towards the pointer
+        if (reducedMotion) return;
+        shot.addEventListener('pointermove', e => {
+            if (e.pointerType === 'touch') return;
+            const r = shot.getBoundingClientRect();
+            shot.style.setProperty('--ry', ((e.clientX - r.left) / r.width - 0.5) * 12);
+            shot.style.setProperty('--rx', (0.5 - (e.clientY - r.top) / r.height) * 9);
+            shot.style.setProperty('--lift', 1.02);
+        });
+        shot.addEventListener('pointerleave', () => {
+            ['--rx', '--ry', '--lift'].forEach(p => shot.style.removeProperty(p));
         });
     });
+    modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
 }
 
-// ===== Project Modal Functions =====
-function openProjectModal(project) {
-    const modal = document.getElementById('projectModal');
-    const modalImage = document.getElementById('modalImage');
-    const modalTitle = document.getElementById('modalTitle');
-    const modalDescription = document.getElementById('modalDescription');
-    const modalTech = document.getElementById('modalTech');
-    const modalLinks = document.getElementById('modalLinks');
-    
-    modalImage.src = project.imageUrl || 'https://via.placeholder.com/400x250';
-    modalImage.alt = project.title;
-    modalTitle.textContent = project.title;
-    modalDescription.textContent = project.description || 'No description available';
-    
-    modalTech.innerHTML = project.techStack ? project.techStack.split(',').map(tech => 
-        `<span class="tech-tag">${tech.trim()}</span>`
-    ).join('') : '';
-    
-    modalLinks.innerHTML = `
-        ${project.githubUrl ? 
-            `<a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="project-link github">
-                <i class="fab fa-github"></i> View Code
-            </a>` : ''}
-        ${project.demoUrl ? 
-            `<a href="${project.demoUrl}" target="_blank" rel="noopener noreferrer" class="project-link demo">
-                <i class="fas fa-external-link-alt"></i> Live Demo
-            </a>` : ''}
-    `;
-    
-    modal.classList.add('active');
-    document.body.style.overflow = 'hidden';
+// ===== Education, certificates and activities =====
+function loadBackground() {
+    $('#backgroundList').innerHTML = Object.entries(background).map(([heading, items]) => `
+        <div>
+            <h3>${heading}</h3>
+            <ul>${items.map(([name, detail]) => `<li>${name}<span>${detail}</span></li>`).join('')}</ul>
+        </div>`).join('');
 }
 
-function closeProjectModal() {
-    const modal = document.getElementById('projectModal');
-    modal.classList.remove('active');
-    document.body.style.overflow = '';
-}
+// ===== Hero name: letters widen on load and near the pointer =====
+function initHeroName() {
+    const title = $('#heroTitle');
+    title.setAttribute('aria-label', profile.fullName);
+    title.innerHTML = profile.fullName.split(' ').map(word =>
+        `<span class="line" aria-hidden="true">${[...word].map(c => `<span class="letter">${c}</span>`).join('')}</span>`
+    ).join('');
+    if (reducedMotion) return;
 
-// Modal event listeners
-document.addEventListener('DOMContentLoaded', () => {
-    const modal = document.getElementById('projectModal');
-    const closeBtn = document.querySelector('.modal-close');
-    
-    if (closeBtn) {
-        closeBtn.addEventListener('click', closeProjectModal);
-    }
-    
-    if (modal) {
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                closeProjectModal();
-            }
+    const REST = 100;
+    const letters = $$('.letter').map((el, i) => ({ el, width: 50, delay: 250 + i * 55 }));
+    const pointer = { x: -9999, y: -9999 };
+    const setWidth = l => { l.el.style.fontStretch = `${l.width.toFixed(1)}%`; };
+    letters.forEach(setWidth);
+
+    let running = false, begin = null, last = 0;
+    function step(now) {
+        begin ??= now;
+        const ease = 1 - Math.exp(-Math.min(0.05, (now - last) / 1000) * 6);
+        last = now;
+        // Read every position first, then write, to avoid repeated layout
+        const targets = letters.map(l => {
+            if (now - begin < l.delay) return 50;
+            const r = l.el.getBoundingClientRect();
+            const d = Math.hypot(pointer.x - (r.left + r.width / 2), pointer.y - (r.top + r.height / 2));
+            return REST + 45 * Math.pow(clamp(1 - d / 260, 0, 1), 1.5);
         });
+        let moving = now - begin < 2000;
+        letters.forEach((l, i) => {
+            const gap = targets[i] - l.width;
+            if (Math.abs(gap) < 0.1) return;
+            moving = true;
+            l.width += gap * ease;
+            setWidth(l);
+        });
+        running = moving;
+        if (moving) requestAnimationFrame(step);
     }
-    
-    // Close on Escape key
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            closeProjectModal();
-        }
+    function wake() {
+        if (running) return;
+        running = true;
+        last = performance.now();
+        requestAnimationFrame(step);
+    }
+    $('#home').addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch') return;
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        wake();
     });
-});
+    $('#home').addEventListener('pointerleave', () => { pointer.x = pointer.y = -9999; wake(); });
+    wake();
+}
 
-// ===== Contact Form =====
-// Initialize EmailJS with your public key
-(function() {
-    emailjs.init("I05yosMVfcFPJsYw-");
-})();
-
-const contactForm = document.getElementById('contactForm');
-const formMessage = document.getElementById('formMessage');
-
-contactForm?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    
-    const formData = {
-        name: document.getElementById('name').value,
-        email: document.getElementById('email').value,
-        message: document.getElementById('message').value
+// ===== Navigation and scroll =====
+function initScroll() {
+    const navbar = $('#navbar');
+    const toggle = $('.menu-toggle');
+    const setMenu = open => {
+        navbar.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', open);
+        toggle.textContent = open ? 'Close' : 'Menu';
     };
-    
-    // Disable submit button
-    const submitBtn = contactForm.querySelector('.btn-submit');
-    const originalText = submitBtn.querySelector('.btn-text').textContent;
-    submitBtn.disabled = true;
-    submitBtn.querySelector('.btn-text').textContent = 'Sending...';
-    
-    try {
-        // Send email to jayarumanilka@gmail.com using EmailJS
-        const response = await emailjs.send(
-            'Jayaru2003',
-            'template_m1y55x9',
-            {
-                from_name: formData.name,
-                from_email: formData.email,
-                message: formData.message,
-                name: formData.name,
-                email: formData.email
-            }
-        );
-        
-        console.log('✅ Email sent successfully:', response);
-        
-        // Show success message
-        formMessage.className = 'form-message success';
-        formMessage.style.display = 'block';
-        formMessage.innerHTML = '<i class="fas fa-check-circle"></i> Thank you! Your message has been sent successfully!';
-        
-        // Reset form
-        contactForm.reset();
-        
-    } catch (error) {
-        console.error('❌ Email send failed:', error);
-        
-        // Show error message
-        formMessage.className = 'form-message error';
-        formMessage.style.display = 'block';
-        formMessage.innerHTML = '<i class="fas fa-exclamation-circle"></i> Oops! Something went wrong. Please email me directly at jayarumanilka@gmail.com';
-    } finally {
-        // Re-enable button
-        submitBtn.disabled = false;
-        submitBtn.querySelector('.btn-text').textContent = originalText;
-        
-        // Hide message after 5 seconds
-        setTimeout(() => {
-            formMessage.style.display = 'none';
-        }, 5000);
+    toggle.addEventListener('click', () => setMenu(!navbar.classList.contains('open')));
+    $$('.nav-link').forEach(link => link.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+    const sections = $$('main > section');
+    const titles = $$('.section-title');
+    let queued = false;
+    function update() {
+        queued = false;
+        const vh = window.innerHeight;
+        navbar.classList.toggle('scrolled', window.scrollY > 40);
+
+        const atEnd = window.scrollY + vh >= document.documentElement.scrollHeight - 4;
+        const current = atEnd ? sections.at(-1) : sections.findLast(s => s.getBoundingClientRect().top < vh * 0.45);
+        $$('.nav-link').forEach(link => {
+            const on = link.hash === `#${current?.id}`;
+            link.classList.toggle('active', on);
+            on ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current');
+        });
+
+        // Headings stretch open as they rise up the screen
+        if (!reducedMotion) titles.forEach(title => {
+            const t = clamp((vh - title.getBoundingClientRect().top) / (vh * 0.6), 0, 1);
+            title.style.setProperty('--stretch', (50 + 85 * (1 - Math.pow(1 - t, 2))).toFixed(1));
+        });
     }
-});
+    const request = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    update();
+}
 
-// ===== Back to Top Button =====
-const backToTopBtn = document.getElementById('backToTop');
+// ===== Contact form (EmailJS) =====
+function initContactForm(pointCloud) {
+    const form = $('#contactForm');
+    const status = $('#formMessage');
+    const button = form.querySelector('.btn-submit');
+    const show = (type, text) => {
+        status.className = `form-message ${type}`;
+        status.textContent = text;
+    };
 
-window.addEventListener('scroll', () => {
-    if (window.scrollY > 300) {
-        backToTopBtn.classList.add('visible');
-    } else {
-        backToTopBtn.classList.remove('visible');
-    }
-});
-
-backToTopBtn?.addEventListener('click', () => {
-    window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-    });
-});
-
-// ===== Smooth Scroll for all links =====
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
+    form.addEventListener('submit', async e => {
         e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-            // Use GSAP for smooth scroll
-            gsap.to(window, {
-                duration: 1,
-                scrollTo: {
-                    y: target,
-                    offsetY: 80
-                },
-                ease: 'power3.inOut'
+        const { name, email, message } = Object.fromEntries(new FormData(form));
+        button.disabled = true;
+        button.textContent = 'Sending…';
+        show('', '');
+        try {
+            window.emailjs.init('I05yosMVfcFPJsYw-');
+            await window.emailjs.send('Jayaru2003', 'template_m1y55x9', {
+                from_name: name, from_email: email, message, name, email
             });
+            show('success', 'Message sent. Thank you!');
+            form.reset();
+            pointCloud.pulse();
+        } catch (error) {
+            console.error('Email send failed:', error);
+            show('error', `Your message wasn't sent. Try again, or email ${profile.emailAddress}.`);
+        } finally {
+            button.disabled = false;
+            button.textContent = 'Send message';
         }
     });
-});
-
-// Note: GSAP handles scroll animations - old manual animations removed
-
-// ===== Load Skills with Icons =====
-function loadSkills() {
-    const skills = portfolioData.skills;
-    
-    // Skill icon mapping
-    const skillIcons = {
-        'Azure': 'fab fa-microsoft',
-        'AWS': 'fab fa-aws',
-        'JavaScript': 'fab fa-js',
-        'HTML': 'fab fa-html5',
-        'Java': 'fab fa-java',
-        'Spring Boot': 'fas fa-leaf',
-        'Python': 'fab fa-python',
-        'C': 'fas fa-copyright',
-        'Docker': 'fab fa-docker',
-        'Git': 'fab fa-git-alt'
-    };
-    
-    // Helper to create skill HTML with icon
-    const createSkillHTML = (skill) => `
-        <span class="skill-tag">
-            <i class="${skillIcons[skill] || 'fas fa-code'}"></i>
-            ${skill}
-        </span>
-    `;
-    
-    // Load Cloud skills
-    const cloudContainer = document.getElementById('cloudSkills');
-    if (cloudContainer && skills.cloud) {
-        cloudContainer.innerHTML = skills.cloud.map(createSkillHTML).join('');
-    }
-    
-    // Load Frontend skills
-    const frontendContainer = document.getElementById('frontendSkills');
-    if (frontendContainer && skills.frontend) {
-        frontendContainer.innerHTML = skills.frontend.map(createSkillHTML).join('');
-    }
-    
-    // Load Backend skills
-    const backendContainer = document.getElementById('backendSkills');
-    if (backendContainer && skills.backend) {
-        backendContainer.innerHTML = skills.backend.map(createSkillHTML).join('');
-    }
-    
-    // Load Languages skills
-    const languagesContainer = document.getElementById('languagesSkills');
-    if (languagesContainer && skills.languages) {
-        languagesContainer.innerHTML = skills.languages.map(createSkillHTML).join('');
-    }
-    
-    // Load Tools skills
-    const toolsContainer = document.getElementById('toolsSkills');
-    if (toolsContainer && skills.tools) {
-        toolsContainer.innerHTML = skills.tools.map(createSkillHTML).join('');
-    }
-    
-    console.log('✅ Skills loaded with icons');
 }
 
-// ===== Initialize Portfolio =====
-document.addEventListener('DOMContentLoaded', () => {
-    loadProfile();
-    loadSkills();
-    loadProjects();
-    
-    // Initialize GSAP animations after a short delay to ensure DOM is ready
-    setTimeout(() => {
-        initGSAPAnimations();
-    }, 100);
-    
-    console.log('✨ Serverless Portfolio loaded successfully! 🚀');
-    console.log('🎬 GSAP animations activated!');
-});
+// ===== Start =====
+loadProfile();
+loadProjects();
+loadBackground();
+
+let pointCloud = { highlight() {}, pulse() {} };
+try {
+    pointCloud = startPointCloud($('#pointCloud'), { reducedMotion });
+} catch (error) {
+    console.warn('Point cloud unavailable:', error); // the page works without it
+}
+
+loadSkills(pointCloud);
+initHeroName();
+initScroll();
+initContactForm(pointCloud);
