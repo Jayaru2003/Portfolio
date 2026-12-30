@@ -1,7 +1,7 @@
-import portfolioData from './data.js';
+import portfolioData from './data.js?v=9';
 import { startPointCloud } from './pointcloud.js';
 
-const { profile, projects, skills, background } = portfolioData;
+const { profile, projects, skills, education } = portfolioData;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -93,8 +93,49 @@ function loadSkills(pointCloud) {
 }
 
 // ===== Projects =====
+// Moves the line to the left. A second copy of the cards makes the loop seamless.
+// It is a real scroll container, so swiping and arrow keys still work.
+function moveProjects(line) {
+    const speed = 45; // pixels per second
+    const set = line.firstElementChild;
+    const copy = set.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    copy.querySelectorAll('a, button').forEach(el => { el.tabIndex = -1; });
+    line.append(copy);
+
+    let hovered = false, touchedAt = -Infinity, visible = false;
+    let position = 0, last = 0, frame = 0;
+
+    line.addEventListener('pointerenter', e => { hovered = e.pointerType !== 'touch'; });
+    line.addEventListener('pointerleave', () => { hovered = false; });
+    // After a swipe, wheel or key press, wait before moving again
+    ['touchstart', 'touchmove', 'touchend', 'wheel', 'keydown'].forEach(type =>
+        line.addEventListener(type, () => { touchedAt = performance.now(); }, { passive: true }));
+
+    const step = now => {
+        const dt = Math.min(now - last, 50) / 1000;
+        last = now;
+        const resting = hovered || now - touchedAt < 2500
+            || line.matches(':focus-visible') || line.querySelector(':focus-visible') || $('#projectModal').open;
+        if (!resting) {
+            // Follow any scrolling done by hand
+            if (Math.abs(line.scrollLeft - position) > 2) position = line.scrollLeft;
+            position = (position + speed * dt) % set.offsetWidth;
+            line.scrollLeft = position;
+        }
+        frame = visible ? requestAnimationFrame(step) : 0;
+    };
+    new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && !frame) {
+            last = performance.now();
+            frame = requestAnimationFrame(step);
+        }
+    }).observe(line);
+}
+
 function loadProjects() {
-    const list = $('#projectsGrid');
+    const list = $('#projectsLine');
     if (!projects.length) {
         list.innerHTML = '<p>No projects here yet. Add one in js/data.js.</p>';
         return;
@@ -102,7 +143,7 @@ function loadProjects() {
 
     const links = project => `
         <div class="project-links">
-            ${project.liveUrl ? `<a href="${project.liveUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open site</a>` : ''}
+            ${project.liveUrl ? `<a href="${project.liveUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Live demo</a>` : ''}
             ${project.demoUrl ? `<a href="${project.demoUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Watch demo</a>` : ''}
             ${project.githubUrl ? `<a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">View code</a>` : ''}
         </div>`;
@@ -110,32 +151,31 @@ function loadProjects() {
         <h3 class="project-title">${project.title}</h3>
         <p class="project-date">${project.date}</p>
         <p class="project-description">${project.description}</p>
-        <p class="project-tech">${project.techStack}</p>
+        ${project.imageUrl || project.services ? `<p class="project-tech">${project.techStack}</p>` : ''}
         ${project.liveUrl || project.demoUrl || project.githubUrl ? links(project) : ''}`;
-    const visual = (project, i) => project.services ? `
+    const visual = (project, i) => !project.imageUrl && project.services ? `
         <div class="services">
             <p class="service service-entry">${project.services.entry}</p>
             <ul>${project.services.items.map(name =>
                 `<li class="service">${name}</li>`).join('')}</ul>
-        </div>` : `
-        <button class="project-shot" data-project="${i}" aria-label="Enlarge screenshot of ${project.title}">
-            <img src="${project.imageUrl}" alt="" loading="lazy">
+        </div>` : !project.imageUrl ? `
+        <ul class="services tech-tiles">${project.techStack.split(', ').map(name =>
+            `<li class="service">${name}</li>`).join('')}</ul>` : `
+        <button class="project-shot" data-project="${i}" aria-label="Enlarge image of ${project.title}">
+            <img src="${project.imageUrl}" alt="" loading="lazy"${project.imagePosition ? ` style="object-position: ${project.imagePosition}"` : ''}>
         </button>`;
 
-    const isLarge = project => project.imageUrl || project.services;
-    list.innerHTML = projects.map((project, i) => isLarge(project) ? `
-        <article class="project">${visual(project, i)}<div>${details(project)}</div></article>` : '').join('');
-
-    const more = projects.filter(project => !isLarge(project));
-    $('#moreProjects').innerHTML = more.map(project => `<article class="project-small">${details(project)}</article>`).join('');
-    $('#moreProjectsTitle').hidden = !more.length;
+    const cards = projects.map((project, i) => `
+        <article class="project">${visual(project, i)}<div>${details(project)}</div></article>`).join('');
+    list.innerHTML = `<div class="projects-set">${cards}</div>`;
+    if (!reducedMotion) moveProjects(list);
 
     const modal = $('#projectModal');
     $$('.project-shot').forEach(shot => {
         const project = projects[shot.dataset.project];
         shot.addEventListener('click', () => {
             $('#modalImage').src = project.imageUrl;
-            $('#modalImage').alt = `Screenshot of ${project.title}`;
+            $('#modalImage').alt = `Image of ${project.title}`;
             $('#modalTitle').textContent = project.title;
             modal.showModal();
         });
@@ -156,13 +196,13 @@ function loadProjects() {
     modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
 }
 
-// ===== Education, certificates and activities =====
-function loadBackground() {
-    $('#backgroundList').innerHTML = Object.entries(background).map(([heading, items]) => `
-        <div>
-            <h3>${heading}</h3>
-            <ul>${items.map(([name, detail]) => `<li>${name}<span>${detail}</span></li>`).join('')}</ul>
-        </div>`).join('');
+// ===== Education =====
+function loadEducation() {
+    $('#educationList').innerHTML = education.map(({ title, place, logoUrl }) => `
+        <li>
+            <img src="${logoUrl}" alt="" loading="lazy">
+            <div><h3>${title}</h3><p>${place}</p></div>
+        </li>`).join('');
 }
 
 // ===== Hero name: letters widen on load and near the pointer =====
@@ -297,7 +337,7 @@ function initContactForm(pointCloud) {
 // ===== Start =====
 loadProfile();
 loadProjects();
-loadBackground();
+loadEducation();
 
 let pointCloud = { highlight() {}, pulse() {} };
 try {

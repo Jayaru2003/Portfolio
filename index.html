@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Hanken+Grotesk:wght@400..700&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=13">
+    <link rel="stylesheet" href="css/style.css?v=17">
 
     <!-- EmailJS for Contact Form -->
     <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
@@ -82,16 +82,14 @@
         <section id="projects" class="projects" data-shape="terrain">
             <div class="container">
                 <h2 class="section-title">Projects</h2>
-                <div id="projectsGrid" class="projects-list"></div>
-                <h3 id="moreProjectsTitle" class="more-title">More projects</h3>
-                <div id="moreProjects" class="more-projects"></div>
             </div>
+            <div id="projectsLine" class="projects-line" role="region" aria-label="Projects" tabindex="0"></div>
         </section>
 
         <section id="education" class="education">
             <div class="container">
                 <h2 class="section-title">Education</h2>
-                <div id="backgroundList" class="background-list"></div>
+                <ul id="educationList" class="education-list"></ul>
             </div>
         </section>
 
@@ -145,6 +143,6 @@
         <p id="modalTitle" class="modal-title"></p>
     </dialog>
 
-    <script type="module" src="js/script.js?v=11"></script>
+    <script type="module" src="js/script.js?v=22"></script>
 </body>
 </html>

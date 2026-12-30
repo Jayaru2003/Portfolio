@@ -21,13 +21,14 @@ const portfolioData = {
         instagramUrl: "https://www.instagram.com/jaya_ru/"
     },
 
-    // Projects with an imageUrl (or a list of services) are shown large.
-    // The rest go in the "More projects" list. Every link is optional.
+    // Projects run in one line that moves to the left, in this order.
+    // A card shows its imageUrl, or else its services, or else its tech stack. Every link is optional.
     projects: [
         {
             title: "HealthBridge healthcare platform",
             date: "May to June 2026",
             description: "Node.js and TypeScript microservices behind an API gateway with JWT authentication, passing messages through Kafka. Deployed to AWS ECS, with infrastructure managed in Terraform.",
+            imageUrl: "assets/healthbridge.png",
             techStack: "Node.js, TypeScript, Express, PostgreSQL, MongoDB, Redis, Kafka, Docker, AWS ECS, Terraform",
             githubUrl: "https://github.com/Jayaru2003/HealthBridge-Helathcare_App",
             services: {
@@ -42,7 +43,7 @@ const portfolioData = {
             imageUrl: "https://raw.githubusercontent.com/Jayaru2003/Portfolio/refs/heads/images/Cloth-heaven.png",
             techStack: "Java 17, Spring Boot, React, MySQL, Playwright, Postman, JMeter",
             githubUrl: "https://github.com/Jayaru2003/Cloth-Haven",
-            demoUrl: "https://drive.google.com/file/d/1ciE72vGYggRwao9NxhAWwWi5lW4zZrIM/view?usp=drivesdk"
+            demoUrl: "assets/cloth-heven%20demo.mp4"
         },
         {
             title: "TestLang Compiler",
@@ -57,45 +58,29 @@ const portfolioData = {
             title: "Enterprise asset and maintenance system",
             date: "February to May 2026",
             description: "REST APIs in C# for asset and maintenance workflows, with a React frontend. Containerised with Docker and deployed to Azure through GitHub Actions, with Selenium, Postman and JMeter tests.",
-            techStack: ".NET Web API, React, MySQL, Docker, Azure, GitHub Actions"
+            imageUrl: "assets/fluxion.webp",
+            techStack: ".NET Web API, React, MySQL, Docker, Azure, GitHub Actions",
+            githubUrl: "https://github.com/Jayaru2003/Fluxion",
+            demoUrl: "assets/fluxion-demo.mp4"
         },
         {
             title: "TaskFlow task management",
             date: "April 2026",
             description: "A task management app with JWT authentication and role-based access control, plus automated end-to-end tests in Playwright.",
+            imageUrl: "assets/taskflow.png",
+            imagePosition: "center top", // optional: which part of the image the card shows
             techStack: "Java, Spring Boot, React, MySQL, Playwright",
-            githubUrl: "https://github.com/Jayaru2003/TaskFlow",
-            liveUrl: "https://task-flow-one-rust.vercel.app"
+            githubUrl: "https://github.com/Jayaru2003/TaskFlow"
         },
         {
             title: "FundTrail finance tracker",
             date: "October 2026",
             description: "An Android app for tracking income, expenses and savings goals. It works offline and syncs through Firestore, with email and Google sign-in.",
+            imageUrl: "assets/fundtrail.jpg",
+            imagePosition: "center top",
             techStack: "Kotlin, Jetpack Compose, Firebase, Room, Hilt, MVVM",
             githubUrl: "https://github.com/Jayaru2003/Fundtrail-android",
             demoUrl: "https://github.com/user-attachments/assets/d57ece8d-14c4-47fa-8241-902a94e24962"
-        },
-        {
-            title: "FoodHub restaurant ordering",
-            date: "2026",
-            description: "A restaurant shop with menu search, a cart, PayHere sandbox payments and WhatsApp ordering, plus an admin panel for stock and orders.",
-            techStack: "JavaScript, PostgreSQL, Vercel, Render",
-            githubUrl: "https://github.com/Jayaru2003/FoodHub-Restaurant-E-Commerce-Platform",
-            liveUrl: "https://food-hub-restaurant-e-commerce-plat.vercel.app"
-        },
-        {
-            title: "Weekly report generator",
-            date: "2026",
-            description: "A team reporting system with role-based sign-in, weekly reports, project tracking and analytics dashboards.",
-            techStack: "Java, Spring Boot, React, PostgreSQL",
-            githubUrl: "https://github.com/Jayaru2003/Weekly-Report-Generator-Team-Dashboard"
-        },
-        {
-            title: "Student app",
-            date: "February 2026",
-            description: "A student records app deployed with Azure App Service and Azure Static Web Apps.",
-            techStack: "React, ASP.NET Core, Azure SQL",
-            githubUrl: "https://github.com/Jayaru2003/Student-app"
         }
     ],
 
@@ -109,23 +94,19 @@ const portfolioData = {
         "Testing": ["Playwright", "Selenium", "Postman", "JMeter", "JUnit"]
     },
 
-    // Education, certificates and activities
-    background: {
-        "Degree and school": [
-            ["BSc (Hons) in Computer Science", "Sri Lanka Institute of Information Technology (SLIIT), graduating 2027"],
-            ["GCE Advanced Level, Physical Science", "Mahinda College, Galle"]
-        ],
-        "Certificates": [
-            ["100 Days of Cloud (AWS)", "KodeKloud"],
-            ["100 Days of Cloud (Azure)", "KodeKloud"],
-            ["Cloud Practitioner Essentials", "AWS"],
-            ["SimuLearn: Cloud Practitioner", "AWS training badge"]
-        ],
-        "Activities": [
-            ["CyberShield cyber security event", "IEEE CS SLIIT, logistics team, 2026"],
-            ["Xtreme coding event", "IEEE CS SLIIT, logistics team, 2025"]
-        ]
-    }
+    // Education
+    education: [
+        {
+            title: "BSc (Hons) in Computer Science",
+            place: "Sri Lanka Institute of Information Technology (SLIIT), graduating 2027",
+            logoUrl: "assets/sliit.png"
+        },
+        {
+            title: "GCE Advanced Level, Physical Science",
+            place: "Mahinda College, Galle",
+            logoUrl: "assets/mahinda-college.png"
+        }
+    ]
 };
 
 // Export the data
