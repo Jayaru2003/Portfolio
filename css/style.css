@@ -320,7 +320,12 @@ button, input, textarea { font: inherit; color: inherit; }
     line-height: 1.12;
     text-wrap: balance;
 }
-.project-date { margin-top: 2px; font-size: 0.95rem; color: var(--haze); }
+.project-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.project-toggle { flex: none; min-width: 98px; min-height: 44px; padding: 0 16px; font-size: 0.95rem; }
+.project-toggle[aria-expanded="true"] { border-color: var(--glow); color: var(--glow); }
+.project-details { animation: details-in 0.3s var(--ease); }
+@keyframes details-in { from { opacity: 0; transform: translateY(-8px); } }
+.project-date { font-size: 0.95rem; color: var(--haze); }
 .project-description { margin-top: 6px; font-size: 1rem; line-height: 1.5; color: #d0d2f6; }
 .project-tech { margin-top: 6px; font-size: 0.95rem; line-height: 1.45; font-weight: 600; color: var(--ice); }
 .project-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }

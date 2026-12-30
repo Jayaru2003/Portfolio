@@ -1,4 +1,4 @@
-import portfolioData from './data.js?v=11';
+import portfolioData from './data.js?v=12';
 import { startPointCloud } from './pointcloud.js?v=3';
 
 const { profile, projects, skills, education } = portfolioData;
@@ -105,6 +105,7 @@ function moveProjects(line) {
     const copy = set.cloneNode(true);
     copy.setAttribute('aria-hidden', 'true');
     copy.querySelectorAll('a, button').forEach(el => { el.tabIndex = -1; });
+    copy.querySelectorAll('.project-details').forEach(el => el.removeAttribute('id'));
     line.append(copy);
 
     let hovered = false, touchedAt = -Infinity, visible = false;
@@ -120,7 +121,8 @@ function moveProjects(line) {
         const dt = Math.min(now - last, 50) / 1000;
         last = now;
         const resting = hovered || now - touchedAt < 2500
-            || line.matches(':focus-visible') || line.querySelector(':focus-visible') || $('#projectModal').open;
+            || line.matches(':focus-visible') || line.querySelector(':focus-visible')
+            || line.querySelector('.project-details:not([hidden])') || $('#projectModal').open;
         if (!resting) {
             // Follow any scrolling done by hand
             if (Math.abs(line.scrollLeft - position) > 2) position = line.scrollLeft;
@@ -151,8 +153,12 @@ function loadProjects() {
             ${project.demoUrl ? `<a href="${project.demoUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Watch demo</a>` : ''}
             ${project.githubUrl ? `<a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">View code</a>` : ''}
         </div>`;
+    const summary = (project, i) => `
+        <div class="project-summary">
+            <h3 class="project-title">${project.title}</h3>
+            <button type="button" class="btn btn-secondary project-toggle" data-project="${i}" aria-expanded="false" aria-controls="projectDetails${i}" aria-label="Details of ${project.title}">Details</button>
+        </div>`;
     const details = project => `
-        <h3 class="project-title">${project.title}</h3>
         <p class="project-date">${project.date}</p>
         <p class="project-description">${project.description}</p>
         ${project.imageUrl || project.services ? `<p class="project-tech">${project.techStack}</p>` : ''}
@@ -170,9 +176,24 @@ function loadProjects() {
         </button>`;
 
     const cards = projects.map((project, i) => `
-        <article class="project">${visual(project, i)}<div>${details(project)}</div></article>`).join('');
+        <article class="project">${visual(project, i)}${summary(project, i)}
+            <div id="projectDetails${i}" class="project-details" data-project="${i}" hidden>${details(project)}</div></article>`).join('');
     list.innerHTML = `<div class="projects-set">${cards}</div>`;
     if (!reducedMotion) moveProjects(list);
+
+    // One project open at a time. Both copies of a card change together, so the loop stays seamless.
+    list.addEventListener('click', e => {
+        const button = e.target.closest('.project-toggle');
+        if (!button) return;
+        const opened = button.getAttribute('aria-expanded') === 'true' ? null : button.dataset.project;
+        list.querySelectorAll('.project-toggle').forEach(el => {
+            const open = el.dataset.project === opened;
+            el.setAttribute('aria-expanded', open);
+            el.textContent = open ? 'Close' : 'Details';
+            el.setAttribute('aria-label', `${open ? 'Close details' : 'Details'} of ${projects[el.dataset.project].title}`);
+        });
+        list.querySelectorAll('.project-details').forEach(el => { el.hidden = el.dataset.project !== opened; });
+    });
 
     const modal = $('#projectModal');
     $$('.project-shot').forEach(shot => {

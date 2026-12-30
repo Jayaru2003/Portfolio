@@ -12,7 +12,7 @@ const portfolioData = {
             "I enjoy building applications that are easy to use, solving technical problems and learning new technologies."
         ],
         profileImageUrl: "https://raw.githubusercontent.com/Jayaru2003/Portfolio/refs/heads/images/DF%20(421).jpg",
-        cvUrl: "#", // Link to your CV. The Download CV button stays hidden while this is "#"
+        cvUrl: "assets/Jayaru_Manilka_CV.pdf", // Link to your CV. The Download CV button stays hidden while this is "#"
         emailAddress: "jayarumanilka@gmail.com",
         phoneNumber: "+94 70 679 6634",
         location: "Galle, Sri Lanka",
@@ -22,6 +22,7 @@ const portfolioData = {
 
     // Projects run in one line that moves to the left, in this order.
     // A card shows its imageUrl, or else its services, or else its tech stack. Every link is optional.
+    // The date, description, tech stack and links open with the card's Details button.
     projects: [
         {
             title: "HealthBridge healthcare platform",
