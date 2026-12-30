@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-    <link rel="stylesheet" href="css/style.css?v=21">
+    <link rel="stylesheet" href="css/style.css?v=25">
 
 </head>
 <body>
@@ -35,6 +35,20 @@
 
     <!-- The point cloud that changes shape per section (js/pointcloud.js) -->
     <canvas id="pointCloud" class="point-cloud" aria-hidden="true"></canvas>
+
+    <!-- Falling snow (js/snow.js) -->
+    <canvas id="snow" class="snow" aria-hidden="true"></canvas>
+
+    <!-- New Year countdown (js/countdown.js) -->
+    <div id="countdown" class="countdown" role="timer" hidden>
+        <p class="countdown-label"></p>
+        <div class="countdown-clock">
+            <span class="countdown-unit"><b data-unit="days">00</b> d<span class="unit-rest">ays</span></span>
+            <span class="countdown-unit"><b data-unit="hours">00</b> h<span class="unit-rest">ours</span></span>
+            <span class="countdown-unit"><b data-unit="minutes">00</b> m<span class="unit-rest">inutes</span></span>
+            <span class="countdown-unit"><b data-unit="seconds">00</b> s<span class="unit-rest">econds</span></span>
+        </div>
+    </div>
 
     <header class="navbar" id="navbar">
         <div class="container nav-container">
@@ -179,6 +193,6 @@
         <p id="modalTitle" class="modal-title"></p>
     </dialog>
 
-    <script type="module" src="js/script.js?v=30"></script>
+    <script type="module" src="js/script.js?v=32"></script>
 </body>
 </html>

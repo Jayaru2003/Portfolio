@@ -13,6 +13,7 @@
     --body: 'Hanken Grotesk', 'Segoe UI', sans-serif;
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     --nav-height: 72px;
+    --countdown-height: 48px;
 }
 
 /* ===== Base ===== */
@@ -42,7 +43,8 @@ body::before {
     background: linear-gradient(to bottom, var(--night) 45%, var(--dusk) 100%);
 }
 
-.point-cloud {
+.point-cloud,
+.snow {
     position: fixed;
     inset: 0;
     z-index: -1;
@@ -136,10 +138,39 @@ button, input, textarea { font: inherit; color: inherit; }
 .about .link-row { margin: 20px 0 0 -14px; }
 .link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 
+/* ===== New Year countdown: a bar above the navigation ===== */
+.countdown {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    height: var(--countdown-height);
+    padding-inline: 12px;
+    background: rgba(13, 12, 58, 0.6);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+}
+.countdown-label { font-family: var(--display); font-weight: 650; color: var(--glow); }
+.countdown-clock { display: flex; gap: 18px; }
+.countdown-unit { color: var(--haze); font-size: 0.95rem; }
+.countdown-unit b {
+    display: inline-block;
+    min-width: 2ch;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+    text-align: right;
+    color: var(--ice);
+    font-variant-numeric: tabular-nums;
+}
+#home { scroll-margin-top: var(--countdown-height); } /* "Back to top" shows the bar too */
+
 /* ===== Navigation ===== */
+/* Sits below the countdown, then sticks to the top. The negative margin lets the hero start behind it. */
 .navbar {
-    position: fixed;
-    inset: 0 0 auto;
+    position: sticky;
+    top: 0;
+    margin-bottom: calc(-1 * var(--nav-height));
     z-index: 20;
     transition: background-color 0.3s;
 }
@@ -203,6 +234,20 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 .hero-title .line { display: block; white-space: nowrap; }
 .hero-title .letter { display: inline-block; }
+/* Santa hat on the J. Sized in em, so it follows the letter. */
+.hero-title .line:first-child .letter:first-child { position: relative; }
+.hero-title .line:first-child .letter:first-child::before {
+    content: '';
+    position: absolute;
+    left: 78%; /* the J's stem */
+    bottom: calc(100% - 0.13em);
+    width: 0.54em;
+    aspect-ratio: 120 / 100;
+    background: url('../assets/santa-hat.svg') center / contain no-repeat;
+    transform: translateX(-60%) rotate(5deg);
+    transform-origin: 60% 100%;
+    pointer-events: none;
+}
 .hero-foot {
     display: flex;
     align-items: flex-end;
@@ -467,6 +512,7 @@ button, input, textarea { font: inherit; color: inherit; }
     .hero-title { font-size: clamp(2.9rem, 16vw, 7rem); }
     .portrait-area { order: -1; max-width: 330px; }
     .hero { align-items: flex-end; min-height: 100svh; }
+    .countdown:not([hidden]) ~ main .hero { min-height: calc(100svh - var(--countdown-height)); }
     .education-list { grid-template-columns: minmax(0, 1fr); }
     .orbit-area { height: 280px; }
     .globe-area { max-width: 300px; }
@@ -497,6 +543,9 @@ button, input, textarea { font: inherit; color: inherit; }
     .service { padding: 4px 2px; font-size: 0.84rem; }
     .skill-row { grid-template-columns: 1fr; }
     .hero-actions, .hero-actions .btn { flex: 1 1 auto; }
+    .countdown { gap: 14px; }
+    .countdown-clock { gap: 10px; }
+    .unit-rest { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

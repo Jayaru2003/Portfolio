@@ -1,5 +1,7 @@
 import portfolioData from './data.js?v=12';
 import { startPointCloud } from './pointcloud.js?v=3';
+import { startSnow } from './snow.js?v=1';
+import { startCountdown } from './countdown.js?v=1';
 
 const { profile, projects, skills, education } = portfolioData;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -403,6 +405,8 @@ try {
     console.warn('Point cloud unavailable:', error); // the page works without it
 }
 
+if (!reducedMotion) startSnow($('#snow'));
+startCountdown($('#countdown'));
 loadSkills(pointCloud);
 initHeroName();
 initScroll();
