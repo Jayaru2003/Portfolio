@@ -4,6 +4,7 @@
 //   GMAIL_APP_PASSWORD  a Google app password (not the normal account password)
 // Never write the password in this file: the repository is public.
 const nodemailer = require('nodemailer');
+const emailHtml = require('./_email.js');
 
 const LIMITS = { name: 100, email: 200, message: 5000 };
 
@@ -51,7 +52,8 @@ module.exports = async (req, res) => {
             to: GMAIL_USER,
             replyTo: { name, address: email },
             subject: `Portfolio message from ${name}`,
-            text: `${message}\n\n${name}\n${email}`
+            text: `${message}\n\n${name}\n${email}`, // for email apps that don't show HTML
+            html: emailHtml({ name, email, message })
         });
         return res.status(200).json({ ok: true });
     } catch (error) {
