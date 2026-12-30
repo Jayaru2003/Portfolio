@@ -84,7 +84,7 @@ const portfolioData = {
         }
     ],
 
-    // Skills: one group per layer of the particle stack, so keep six groups
+    // Skills: one group per orbit and one planet per skill, so keep six groups
     skills: {
         "Cloud & DevOps": ["AWS", "Azure", "Docker", "Terraform", "GitHub Actions", "Linux"],
         "Backend": ["Node.js", "Express", "Spring Boot", "ASP.NET Core"],

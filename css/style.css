@@ -252,7 +252,7 @@ button, input, textarea { font: inherit; color: inherit; }
     gap: clamp(32px, 6vw, 96px);
     align-items: center;
 }
-.stack-area { height: min(62vh, 520px); }
+.orbit-area { height: min(62vh, 520px); }
 .skill-row {
     display: grid;
     grid-template-columns: minmax(8.5rem, 0.8fr) 1.4fr;
@@ -428,6 +428,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .form-group input:hover, .form-group textarea:hover { border-color: var(--lilac); }
 .form-group input:focus, .form-group textarea:focus { border-color: var(--glow); outline: 2px solid var(--glow); outline-offset: 0; border-radius: 8px; }
 .form-message { margin-top: 16px; min-height: 1.65em; font-weight: 600; }
+.copy-message { margin-top: 12px; }
 .form-message.success { color: var(--glow); }
 .form-message.error { color: #ff9fb0; }
 .globe-area { aspect-ratio: 1; width: 100%; max-width: 400px; margin-inline: auto; }
@@ -450,7 +451,7 @@ button, input, textarea { font: inherit; color: inherit; }
     .portrait-area { order: -1; max-width: 330px; }
     .hero { align-items: flex-end; min-height: 100svh; }
     .education-list { grid-template-columns: minmax(0, 1fr); }
-    .stack-area { height: 280px; }
+    .orbit-area { height: 280px; }
     .globe-area { max-width: 300px; }
     .contact-side { order: 2; }
 

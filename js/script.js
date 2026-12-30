@@ -1,5 +1,5 @@
-import portfolioData from './data.js?v=9';
-import { startPointCloud } from './pointcloud.js';
+import portfolioData from './data.js?v=10';
+import { startPointCloud } from './pointcloud.js?v=3';
 
 const { profile, projects, skills, education } = portfolioData;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -68,7 +68,7 @@ function loadSkills(pointCloud) {
                 `<li>${skillIcons[skill] ? `<i class="${skillIcons[skill]}" aria-hidden="true"></i>` : ''}${skill}</li>`).join('')}</ul>
         </li>`).join('');
 
-    // Each row is one layer of the particle stack
+    // Each row is one orbit in the particle system
     const rows = [...list.children];
     let current = -1;
     const activate = index => {
@@ -300,36 +300,65 @@ function initScroll() {
     update();
 }
 
-// ===== Contact form (EmailJS) =====
+// ===== Contact form =====
+// Sent by our own function in api/contact.js, through Gmail.
 function initContactForm(pointCloud) {
     const form = $('#contactForm');
     const status = $('#formMessage');
     const button = form.querySelector('.btn-submit');
-    const show = (type, text) => {
+    const copy = $('#copyMessage');
+    let text = '';
+    const show = (type, message) => {
         status.className = `form-message ${type}`;
-        status.textContent = text;
+        status.textContent = message;
     };
 
     form.addEventListener('submit', async e => {
         e.preventDefault();
-        const { name, email, message } = Object.fromEntries(new FormData(form));
+        const data = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
+        const { name, email, message } = data;
+        if (!name || !message) {
+            show('error', 'Please fill in your name and a message.');
+            return;
+        }
         button.disabled = true;
         button.textContent = 'Sending…';
+        copy.hidden = true;
         show('', '');
         try {
-            window.emailjs.init('I05yosMVfcFPJsYw-');
-            await window.emailjs.send('Jayaru2003', 'template_m1y55x9', {
-                from_name: name, from_email: email, message, name, email
+            const response = await fetch('/api/contact', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
             });
-            show('success', 'Message sent. Thank you!');
+            const result = await response.json();
+            if (!result.ok) throw new Error(result.error);
+            show('success', "Message sent. Thank you! I'll reply by email.");
             form.reset();
             pointCloud.pulse();
         } catch (error) {
-            console.error('Email send failed:', error);
-            show('error', `Your message wasn't sent. Try again, or email ${profile.emailAddress}.`);
+            console.error('Contact form:', error);
+            // Nothing typed is lost: offer the visitor's own email app, or copying
+            text = `${message.replace(/\r?\n/g, '\r\n')}\r\n\r\n${name}\r\n${email}`;
+            const link = document.createElement('a');
+            link.href = `mailto:${profile.emailAddress}?subject=${encodeURIComponent(`Portfolio message from ${name}`)}&body=${encodeURIComponent(text)}`;
+            link.textContent = 'send it from your email app';
+            show('error', "Your message wasn't sent. Try again, or ");
+            status.append(link, ` to ${profile.emailAddress}.`);
+            copy.textContent = 'Copy message';
+            copy.hidden = false;
         } finally {
             button.disabled = false;
             button.textContent = 'Send message';
+        }
+    });
+
+    copy.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(text);
+            copy.textContent = 'Copied';
+        } catch {
+            show('error', `Copying didn't work. Select your message above and email it to ${profile.emailAddress}.`);
         }
     });
 }
@@ -341,7 +370,10 @@ loadEducation();
 
 let pointCloud = { highlight() {}, pulse() {} };
 try {
-    pointCloud = startPointCloud($('#pointCloud'), { reducedMotion });
+    pointCloud = startPointCloud($('#pointCloud'), {
+        reducedMotion,
+        planets: Object.values(skills).map(items => items.length)
+    });
 } catch (error) {
     console.warn('Point cloud unavailable:', error); // the page works without it
 }

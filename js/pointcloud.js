@@ -2,8 +2,8 @@
 // Each shape is pinned to the element carrying the matching data-shape attribute,
 // so moving or resizing that element in the CSS moves the shape with it.
 
-const SHAPES = ['cloud', 'halo', 'stack', 'terrain', 'globe'];
-const LAYERS = 6; // one per skill group
+const SHAPES = ['cloud', 'halo', 'orbits', 'terrain', 'globe'];
+const ORBITS = 6; // one per skill group
 const GALLE = { lat: 6.03, lon: 80.22 };
 const TAU = Math.PI * 2;
 const rand = (a = 0, b = 1) => a + Math.random() * (b - a);
@@ -39,28 +39,32 @@ function halo() {
     return [Math.cos(a) * r, Math.sin(a) * r, rand(-0.09, 0.09), clamp(0.5 - Math.sin(a) * 0.5 + rand(-0.15, 0.15))];
 }
 
-function stack(i) {
-    const slab = i % LAYERS, w = 0.62, h = 0.07, d = 0.42;
-    const top = (2.5 - slab) * 0.28;
-    let x = rand(-w, w), y = rand(-h, h), z = rand(-d, d);
-    const kind = Math.random();
-    if (kind < 0.36) {                       // box edges
-        const e = Math.floor(rand(0, 3));
-        const sx = Math.random() < 0.5 ? -1 : 1, sy = Math.random() < 0.5 ? -1 : 1;
-        if (e === 0) { y = sx * h; z = sy * d; }
-        if (e === 1) { x = sx * w; z = sy * d; }
-        if (e === 2) { x = sx * w; y = sy * h; }
-        if (e === 1 && Math.random() < 0.6) { x = rand(-w, w); y = sx * h; }
-    } else if (kind < 0.72) {                // vents and drive bays on the front
-        x = Math.round(x * 22) / 22;
-        y = Math.round(y / 0.034) * 0.034;
-        z = d;
-    } else {                                 // lid
-        x = Math.round(x * 16) / 16;
-        z = Math.round(z * 16) / 16;
-        y = h;
+// A glowing core with one orbit per skill group and one planet per skill.
+// Core particles are plain positions. Orbit particles are [angle, radial offset, normal offset,
+// 10 + orbit + brightness], and the shader turns them into a moving position.
+const orbitRadius = k => 0.42 + k * 0.115;
+
+function orbits(planets) {
+    if (Math.random() < 0.13) {
+        const u = rand(-1, 1), a = rand(0, TAU), s = Math.sqrt(1 - u * u);
+        const r = 0.2 * (Math.random() < 0.8 ? 1 : Math.sqrt(Math.random()));
+        return [r * s * Math.cos(a), r * u, r * s * Math.sin(a), clamp(0.55 - u * 0.45)];
     }
-    return [x, y + top, z, kind < 0.36 ? 0.35 : rand(0, 0.25)];
+    // Longer orbits get more particles, so all look equally dense
+    let k;
+    do k = Math.floor(rand(0, ORBITS)); while (Math.random() > orbitRadius(k) / orbitRadius(ORBITS - 1));
+    const step = TAU / planets[k];
+    const planet = Math.floor(rand(0, planets[k])) * step + k * 1.3;
+    const kind = Math.random();
+    if (kind < 0.34) {                       // the path
+        return [rand(0, TAU), rand(-0.003, 0.003), rand(-0.003, 0.003), 10 + k + 0.15];
+    }
+    if (kind < 0.62) {                       // the trail behind a planet
+        const back = Math.pow(Math.random(), 1.7), spread = 0.022 * (1 - back);
+        return [planet - back * step * 0.6, rand(-spread, spread), rand(-spread, spread), 10 + k + 0.6 - back * 0.4];
+    }
+    const u = rand(-1, 1), a = rand(0, TAU), s = Math.sqrt(1 - u * u), r = 0.036;
+    return [planet + r * s * Math.cos(a) / orbitRadius(k), r * s * Math.sin(a), r * u, 10 + k + 0.9];
 }
 
 function terrain() {
@@ -125,7 +129,7 @@ uniform float time, morph, dpr, intro, burst, size;
 uniform int from, to;
 uniform mat3 rot[5];
 uniform vec4 place[5];   // x, y, scale, brightness
-uniform float lift[6];   // highlighted layer of the stack
+uniform float lift[6];   // highlighted orbit
 uniform vec3 pin;
 varying vec3 color;
 varying float alpha;
@@ -157,12 +161,24 @@ vec3 shape(int i, out float tint, out float strength) {
         p.w = clamp(0.5 - p.y * 0.7, 0.0, 1.0);
     } else if (i == 2) {
         p = a2;
-        int layer = int(clamp(floor((0.84 - p.y) / 0.28), 0.0, 5.0));
-        float up = 0.0;
-        for (int k = 0; k < 6; k++) if (k == layer) up = lift[k];
-        p.x += up * 0.24;
-        p.w = mix(p.w, 1.0, up);
-        strength = 0.75 + up * 1.1;
+        if (p.w > 9.0) {
+            float orbit = floor(p.w - 10.0);
+            float bright = fract(p.w);
+            float up = 0.0;
+            for (int k = 0; k < 6; k++) if (k == int(orbit)) up = lift[k];
+            float a = p.x + time * (0.34 - orbit * 0.04);
+            float r = 0.42 + orbit * 0.115 + p.y;
+            vec3 q = vec3(cos(a) * r, p.z, -sin(a) * r);
+            // Lean each orbit in its own direction
+            float lean = 0.34, node = orbit * 2.4 + 0.5;
+            vec3 axis = vec3(cos(node), 0.0, sin(node));
+            q = q * cos(lean) + cross(axis, q) * sin(lean) + axis * dot(axis, q) * (1.0 - cos(lean));
+            p = vec4(q, mix(bright * 0.3, 1.0, up));
+            strength = (0.3 + bright * 0.9) * (1.0 + up * 1.3);
+        } else {
+            p.xyz *= 1.0 + 0.05 * sin(time * 1.4) + 0.03 * sin(p.y * 40.0 + time * 2.0);
+            strength = 1.6;
+        }
     } else if (i == 3) {
         p = a3;
         p.y = 0.07 * sin(p.x * 5.0 + time * 0.5) + 0.05 * sin(p.z * 6.0 - time * 0.7 + p.x * 3.0);
@@ -238,7 +254,7 @@ function rotation(pitch, yaw) {
     return [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy];
 }
 
-export function startPointCloud(canvas, { reducedMotion = false } = {}) {
+export function startPointCloud(canvas, { reducedMotion = false, planets = Array(ORBITS).fill(5) } = {}) {
     const idle = { highlight() {}, pulse() {} };
     const gl = canvas.getContext('webgl', { alpha: true, antialias: false });
     if (!gl) return idle;
@@ -260,7 +276,7 @@ export function startPointCloud(canvas, { reducedMotion = false } = {}) {
         gl.enableVertexAttribArray(at);
         gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 0, 0);
     };
-    [cloud, halo, stack, terrain, globe].forEach((make, i) => attribute(`a${i}`, make));
+    [cloud, halo, () => orbits(planets), terrain, globe].forEach((make, i) => attribute(`a${i}`, make));
     attribute('seed', () => [Math.random(), Math.random(), Math.random(), Math.random()]);
 
     const uniforms = {};
@@ -298,7 +314,7 @@ export function startPointCloud(canvas, { reducedMotion = false } = {}) {
         const fit = Math.min(r.width, r.height);
         if (SHAPES[i] === 'cloud') return [x, y, Math.min(r.width / 1.95, r.height / 1.25), 0.95];
         if (SHAPES[i] === 'halo') return [x, y, fit * 0.5, 0.9];
-        if (SHAPES[i] === 'stack') return [x, y, Math.min(r.width / 1.9, r.height / 2.1), 0.85];
+        if (SHAPES[i] === 'orbits') return [x, y, Math.min(r.width / 2.1, r.height / 1.75), 0.95];
         return [x, y, fit * 0.46, 0.95];
     }
 
@@ -311,7 +327,7 @@ export function startPointCloud(canvas, { reducedMotion = false } = {}) {
         return [0, 1, 0];
     }
 
-    const lift = new Float32Array(LAYERS);
+    const lift = new Float32Array(ORBITS);
     let active = -1, burst = 0, start = null, last = 0;
     let visible = count, slowFrames = 0;
 
@@ -326,7 +342,7 @@ export function startPointCloud(canvas, { reducedMotion = false } = {}) {
         const time = reducedMotion ? 4 : (now - start) / 1000;
         const ease = reducedMotion ? 1 : 1 - Math.exp(-dt * 7);
 
-        for (let i = 0; i < LAYERS; i++) lift[i] += ((i === active ? 1 : 0) - lift[i]) * ease;
+        for (let i = 0; i < ORBITS; i++) lift[i] += ((i === active ? 1 : 0) - lift[i]) * ease;
         burst *= Math.exp(-dt * 0.8);
         if (!reducedMotion && pointer.x < 9000) {
             pointer.tiltX += (pointer.y / height * 0.35 - pointer.tiltX) * ease * 0.4;
@@ -350,7 +366,7 @@ export function startPointCloud(canvas, { reducedMotion = false } = {}) {
         gl.uniformMatrix3fv(u('rot'), false, [
             rotation(0.08 - tiltX, Math.sin(time * 0.22) * 0.35 + tiltY),
             rotation(-tiltX * 1.4, tiltY * 1.4),
-            rotation(0.48 - tiltX * 0.5, -0.62 + Math.sin(time * 0.3) * 0.08 + tiltY * 0.5),
+            rotation(0.62 - tiltX * 0.6, Math.sin(time * 0.2) * 0.2 + tiltY * 0.6),
             rotation(0.2, 0),
             rotation(0.22 - tiltX, Math.sin(time * 0.25) * 0.45 + tiltY)
         ].flat());
@@ -381,7 +397,7 @@ export function startPointCloud(canvas, { reducedMotion = false } = {}) {
     request();
 
     return {
-        highlight(layer) { active = layer; request(); },
+        highlight(orbit) { active = orbit; request(); },
         pulse() { burst = 1; request(); }
     };
 }

@@ -19,5 +19,8 @@
   "license": "MIT",
   "devDependencies": {
     "serve": "^14.2.5"
+  },
+  "dependencies": {
+    "nodemailer": "^11.4.1"
   }
 }
