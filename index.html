@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jayaru Manilka, full-stack developer</title>
+    <title>Jayaru Manilka</title>
     <meta name="description" content="Jayaru Manilka is a full-stack developer and computer science undergraduate at SLIIT, Sri Lanka, working with React, Node.js, Spring Boot, AWS and Azure.">
     <meta name="theme-color" content="#0d0c3a">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-    <link rel="stylesheet" href="css/style.css?v=19">
+    <link rel="stylesheet" href="css/style.css?v=20">
 
 </head>
 <body>
@@ -123,8 +123,8 @@
                 <div class="contact-side">
                     <div class="globe-area" data-shape="globe"></div>
                     <address class="contact-details">
-                        <a id="contactEmail" href="#"></a>
-                        <a id="contactPhone" href="#"></a>
+                        <a data-email href="#"></a>
+                        <a data-phone href="#"></a>
                         <span data-field="location"></span>
                     </address>
                     <div class="social-links" data-social></div>
@@ -134,7 +134,25 @@
     </main>
 
     <footer class="footer">
-        <div class="container">
+        <div class="container footer-main">
+            <div class="footer-about">
+                <p class="footer-name" data-field="fullName">Jayaru Manilka</p>
+                <p data-field="title">Full-stack developer and computer science undergraduate</p>
+            </div>
+            <nav class="footer-nav" aria-label="Footer">
+                <a href="#about">About</a>
+                <a href="#skills">Skills</a>
+                <a href="#projects">Projects</a>
+                <a href="#education">Education</a>
+                <a href="#contact">Contact</a>
+            </nav>
+            <address class="footer-contact">
+                <a data-email href="#"></a>
+                <a data-phone href="#"></a>
+                <span data-field="location"></span>
+            </address>
+        </div>
+        <div class="container footer-bar">
             <p>&copy; 2026 Jayaru Manilka</p>
             <a href="#home">Back to top</a>
         </div>
@@ -146,6 +164,6 @@
         <p id="modalTitle" class="modal-title"></p>
     </dialog>
 
-    <script type="module" src="js/script.js?v=27"></script>
+    <script type="module" src="js/script.js?v=28"></script>
 </body>
 </html>

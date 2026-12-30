@@ -1,4 +1,4 @@
-import portfolioData from './data.js?v=10';
+import portfolioData from './data.js?v=11';
 import { startPointCloud } from './pointcloud.js?v=3';
 
 const { profile, projects, skills, education } = portfolioData;
@@ -36,8 +36,7 @@ function loadProfile() {
 
     const social = [
         [profile.githubUrl, 'GitHub', 'fa-github'],
-        [profile.linkedinUrl, 'LinkedIn', 'fa-linkedin'],
-        [profile.instagramUrl, 'Instagram', 'fa-instagram']
+        [profile.linkedinUrl, 'LinkedIn', 'fa-linkedin']
     ].filter(([url]) => url);
     $$('[data-social]').forEach(el => {
         el.innerHTML = social.map(([url, name, icon]) =>
@@ -45,10 +44,15 @@ function loadProfile() {
         ).join('');
     });
 
-    $('#contactEmail').textContent = profile.emailAddress;
-    $('#contactEmail').href = `mailto:${profile.emailAddress}`;
-    $('#contactPhone').textContent = profile.phoneNumber;
-    $('#contactPhone').href = `tel:${profile.phoneNumber.replace(/[^+\d]/g, '')}`;
+    // Shown in the contact section and the footer
+    $$('[data-email]').forEach(el => {
+        el.textContent = profile.emailAddress;
+        el.href = `mailto:${profile.emailAddress}`;
+    });
+    $$('[data-phone]').forEach(el => {
+        el.textContent = profile.phoneNumber;
+        el.href = `tel:${profile.phoneNumber.replace(/[^+\d]/g, '')}`;
+    });
 }
 
 // ===== Skills =====

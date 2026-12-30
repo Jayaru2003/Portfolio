@@ -17,8 +17,7 @@ const portfolioData = {
         phoneNumber: "+94 70 679 6634",
         location: "Galle, Sri Lanka",
         githubUrl: "https://github.com/Jayaru2003",
-        linkedinUrl: "https://www.linkedin.com/in/jayaru-manilka-85b3192aa",
-        instagramUrl: "https://www.instagram.com/jaya_ru/"
+        linkedinUrl: "https://www.linkedin.com/in/jayaru-manilka-85b3192aa"
     },
 
     // Projects run in one line that moves to the left, in this order.
