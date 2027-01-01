@@ -43,8 +43,7 @@ body::before {
     background: linear-gradient(to bottom, var(--night) 45%, var(--dusk) 100%);
 }
 
-.point-cloud,
-.snow {
+.point-cloud {
     position: fixed;
     inset: 0;
     z-index: -1;
@@ -234,20 +233,6 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 .hero-title .line { display: block; white-space: nowrap; }
 .hero-title .letter { display: inline-block; }
-/* Santa hat on the J. Sized in em, so it follows the letter. */
-.hero-title .line:first-child .letter:first-child { position: relative; }
-.hero-title .line:first-child .letter:first-child::before {
-    content: '';
-    position: absolute;
-    left: 78%; /* the J's stem */
-    bottom: calc(100% - 0.13em);
-    width: 0.54em;
-    aspect-ratio: 120 / 100;
-    background: url('../assets/santa-hat.svg') center / contain no-repeat;
-    transform: translateX(-60%) rotate(5deg);
-    transform-origin: 60% 100%;
-    pointer-events: none;
-}
 .hero-foot {
     display: flex;
     align-items: flex-end;
